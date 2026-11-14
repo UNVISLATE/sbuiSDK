@@ -9,10 +9,10 @@ UI component library and Server-Driven UI (SDUI) renderer built for the [**Savio
 
 ## Included Modules
 
-- **Liquid Vector QR (`QRCode`):** SVG QR renderer with rounded capsule modules, squircle finder patterns, optional central logo plate, and Level H error correction.
-- **Form Controls (`DateTimePicker`, `Select`):** date/time picker with presets and custom popover select controls.
-- **Server-Driven UI (`SchemaRenderer`, `ManifestLivePreview`):** declarative renderer for JSON/Lua UI manifests (`card`, `row`, `column`, `grid`, `text`, `badge`, `button`, `copy_field`, `qr`, `code`, `markdown`, `divider`, `spacer`) driven directly by backend service manifests.
-- **Layout, Typography & Dialog Primitives:** composable containers (`Box`, `Stack`, `Card`, `Grid`), `Modal`, and `Text` with CSS-variable theming.
+- **Liquid Vector QR (`QRCode`):** SVG QR renderer with rounded capsule modules, squircle finder patterns, optional central logo plate, custom image/vector logos, and multiple styles (`liquid`, `rounded`, `classic`).
+- **Form Controls (`DateTimePicker`, `Select`, `Input`, `Number`, `Toggle`):** date/time picker with presets and time mode, custom popover select with option descriptions, and dynamic form inputs.
+- **Server-Driven UI (`SchemaRenderer`, `ManifestLivePreview`):** declarative recursive renderer for JSON/Lua UI manifests (`card`, `row`, `column`, `grid`, `text`, `badge`, `alert`, `qr`, `datepicker`, `select`, `input`, `password`, `number`, `toggle`, `button`, `dialog`, `divider`, `space`) driven directly by backend service manifests.
+- **Layout, Typography & Dialog Primitives:** composable containers (`Row`, `Column`, `Card`, `Grid`, `Divider`, `Space`), `Dialog` (with `createPortal` and scroll-lock), and typography (`Text`, `Badge`) with CSS-variable theming.
 
 ---
 
@@ -29,7 +29,7 @@ git clone --recurse-submodules https://github.com/UNVISLATE/SaviorBill.git
 ### Example: Liquid QR Code
 
 ```tsx
-import QRCode from "../vendor/sbuiSDK/src/components/qr";
+import { QRCode } from "@unvislate/sbui-sdk";
 
 export function SubscriptionQR({ url }: { url: string }) {
   return (
@@ -38,6 +38,7 @@ export function SubscriptionQR({ url }: { url: string }) {
       size={220}
       plateRadius={24}
       logo="UNVIDark"
+      qrStyle="liquid"
       theme="brand"
     />
   );
@@ -47,18 +48,19 @@ export function SubscriptionQR({ url }: { url: string }) {
 ### Example: Server-Driven UI Manifest
 
 ```tsx
-import { SchemaRenderer, type SchemaNode } from "../vendor/sbuiSDK/src";
+import { SchemaRenderer, type SchemaNode } from "@unvislate/sbui-sdk";
 
 const manifest: SchemaNode = {
   type: "card",
+  header: "VPN Pro",
   children: [
-    { type: "badge", variant: "success", content: "VLESS Reality" },
-    { type: "copy_field", label: "Subscription URL", value: "{{public_data.subscription_url}}" },
+    { type: "badge", variant: "default", content: "Active" },
+    { type: "qr", value: "https://example.com/vpn-sub", qrStyle: "liquid", logo: "UNVIDark" },
   ],
 };
 
-export function ServiceView({ data }: { data: Record<string, unknown> }) {
-  return <SchemaRenderer node={manifest} data={data} />;
+export function ServiceView({ formData }: { formData: Record<string, unknown> }) {
+  return <SchemaRenderer node={manifest} formData={formData} />;
 }
 ```
 
