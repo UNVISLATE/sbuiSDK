@@ -3,6 +3,7 @@
 // ============================================================================
 
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import "./Dialog.css";
 
 export interface DialogProps {
@@ -32,9 +33,18 @@ export const Dialog: React.FC<DialogProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open || typeof document === "undefined") return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [open]);
 
-  return (
+  if (!open || typeof document === "undefined") return null;
+
+  const content = (
     <div className="sbui-dialog-backdrop" onClick={onClose}>
       <div
         className={`sbui-dialog-card ${className}`.trim()}
@@ -60,6 +70,8 @@ export const Dialog: React.FC<DialogProps> = ({
       </div>
     </div>
   );
+
+  return createPortal(content, document.body);
 };
 
 export default Dialog;

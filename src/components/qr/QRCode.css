@@ -10,6 +10,7 @@
   position: relative;
   user-select: none;
   transition: box-shadow 0.2s ease;
+  color: var(--sbui-qr-fg, #09090b);
 }
 
 .sbui-qr-plate {

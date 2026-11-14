@@ -9,6 +9,7 @@ import { DateTimePicker } from "../datepicker/DateTimePicker";
 import { Row, Column, Card } from "../layout";
 import { Text, Badge } from "../typography";
 import { Select } from "../form/Select";
+import { Dialog } from "../dialog";
 
 export interface SchemaRendererProps {
   node: SchemaNode;
@@ -16,6 +17,75 @@ export interface SchemaRendererProps {
   onFormChange?: (field: string, value: unknown) => void;
   onAction?: (action: string, payload?: unknown) => void;
 }
+
+const SchemaDialogRenderer: React.FC<SchemaRendererProps & { node: Extract<SchemaNode, { type: "dialog" }> }> = ({
+  node,
+  formData,
+  onFormChange,
+  onAction,
+}) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const handleAction = (action: string, payload?: unknown) => {
+    if (action === "close" || action === "close_dialog") {
+      setIsOpen(false);
+    }
+    onAction?.(action, payload);
+  };
+
+  return (
+    <>
+      {node.trigger && (
+        <div onClick={() => setIsOpen(true)} style={{ display: "inline-block" }}>
+          <SchemaRenderer
+            node={node.trigger}
+            formData={formData}
+            onFormChange={onFormChange}
+            onAction={(action, payload) => {
+              if (action === "open" || action === "open_dialog" || (payload as any)?.dialogId === node.dialogId) {
+                setIsOpen(true);
+              } else {
+                handleAction(action, payload);
+              }
+            }}
+          />
+        </div>
+      )}
+      <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={node.title}
+        description={node.description}
+        className={node.className}
+        footer={
+          node.actions && node.actions.length > 0 ? (
+            <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+              {node.actions.map((act, idx) => (
+                <SchemaRenderer
+                  key={act.id || idx}
+                  node={act}
+                  formData={formData}
+                  onFormChange={onFormChange}
+                  onAction={handleAction}
+                />
+              ))}
+            </div>
+          ) : undefined
+        }
+      >
+        {(node.children || []).map((child, idx) => (
+          <SchemaRenderer
+            key={child.id || idx}
+            node={child}
+            formData={formData}
+            onFormChange={onFormChange}
+            onAction={handleAction}
+          />
+        ))}
+      </Dialog>
+    </>
+  );
+};
 
 export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
   node,
@@ -85,6 +155,16 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
       return (
         <Card
           header={node.header}
+          footer={
+            node.footer ? (
+              <SchemaRenderer
+                node={node.footer}
+                formData={formData}
+                onFormChange={onFormChange}
+                onAction={onAction}
+              />
+            ) : undefined
+          }
           padding={node.padding}
           variant={node.variant}
           className={node.className}
@@ -190,6 +270,8 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
           logo={node.logo}
           logoSize={node.logoSize}
           plateRadius={node.plateRadius}
+          qrStyle={node.qrStyle}
+          errorCorrection={node.errorCorrection}
           color={node.color}
           backgroundColor={node.backgroundColor}
           className={node.className}
@@ -349,6 +431,16 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
         >
           {node.label}
         </button>
+      );
+
+    case "dialog":
+      return (
+        <SchemaDialogRenderer
+          node={node}
+          formData={formData}
+          onFormChange={onFormChange}
+          onAction={onAction}
+        />
       );
 
     default:

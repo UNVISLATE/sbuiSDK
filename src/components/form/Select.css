@@ -22,7 +22,7 @@
   color: var(--sbui-fg, #f4f4f5);
   font-size: 13px;
   cursor: pointer;
-  transition: all $duration-fast ease;
+  transition: all var(--sbui-duration-fast) ease;
   box-sizing: border-box;
 
   &:hover {
@@ -44,7 +44,7 @@
 
   .sbui-select-chevron {
     color: var(--sbui-fg-muted, #a1a1aa);
-    transition: transform $duration-fast ease;
+    transition: transform var(--sbui-duration-fast) ease;
     display: flex;
     align-items: center;
 
@@ -67,7 +67,7 @@
   padding: 6px;
   max-height: 240px;
   overflow-y: auto;
-  animation: sbui-slide-down $duration-normal $ease-spring forwards;
+  animation: sbui-slide-down var(--sbui-duration-normal) var(--sbui-ease-spring) forwards;
   backdrop-filter: blur(12px);
 }
 
@@ -80,7 +80,7 @@
   font-size: 13px;
   color: var(--sbui-fg, #f4f4f5);
   cursor: pointer;
-  transition: all $duration-fast ease;
+  transition: all var(--sbui-duration-fast) ease;
 
   &:hover {
     background: var(--sbui-surface-hover, #272730);

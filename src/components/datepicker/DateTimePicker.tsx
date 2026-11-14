@@ -46,6 +46,30 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   const [hours, setHours] = useState<number>(initialDate.getHours());
   const [minutes, setMinutes] = useState<number>(initialDate.getMinutes());
 
+  // Synchronize value prop changes
+  useEffect(() => {
+    if (value) {
+      const d = typeof value === "string" && mode === "time" && /^\d{1,2}:\d{2}$/.test(value)
+        ? (() => {
+            const [h, m] = value.split(":").map(Number);
+            const dt = new Date();
+            dt.setHours(h, m, 0, 0);
+            return dt;
+          })()
+        : new Date(value);
+
+      if (!isNaN(d.getTime())) {
+        setSelectedDate(d);
+        setViewMonth(d.getMonth());
+        setViewYear(d.getFullYear());
+        setHours(d.getHours());
+        setMinutes(d.getMinutes());
+      }
+    } else {
+      setSelectedDate(null);
+    }
+  }, [value, mode]);
+
   // Close when clicked outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -132,15 +156,32 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
     }
   };
 
+  const isDateDisabled = (d: Date) => {
+    if (minDate) {
+      const min = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
+      const cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (cur < min) return true;
+    }
+    if (maxDate) {
+      const max = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 59, 999);
+      const cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (cur > max) return true;
+    }
+    return false;
+  };
+
   const handleTimeChange = (newHours: number, newMinutes: number) => {
     setHours(newHours);
     setMinutes(newMinutes);
-    if (selectedDate) {
-      const updated = new Date(selectedDate);
-      updated.setHours(newHours);
-      updated.setMinutes(newMinutes);
-      setSelectedDate(updated);
-      onChange?.(updated.toISOString());
+    const base = selectedDate ? new Date(selectedDate) : new Date();
+    base.setHours(newHours);
+    base.setMinutes(newMinutes);
+    setSelectedDate(base);
+    if (mode === "time") {
+      const pad = (n: number) => String(n).padStart(2, "0");
+      onChange?.(`${pad(newHours)}:${pad(newMinutes)}`);
+    } else {
+      onChange?.(base.toISOString());
     }
   };
 
@@ -201,49 +242,53 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
       {isOpen && (
         <div className="sbui-datepicker-dropdown">
-          {/* Header */}
-          <div className="sbui-datepicker-header">
-            <span className="sbui-datepicker-month-title">
-              {MONTH_NAMES[viewMonth]} {viewYear}
-            </span>
-            <div className="sbui-datepicker-nav-buttons">
-              <button type="button" onClick={prevMonth} aria-label="Предыдущий месяц">
-                &lsaquo;
-              </button>
-              <button type="button" onClick={nextMonth} aria-label="Следующий месяц">
-                &rsaquo;
-              </button>
-            </div>
-          </div>
+          {/* Calendar section (hidden if mode === 'time') */}
+          {mode !== "time" && (
+            <>
+              {/* Header */}
+              <div className="sbui-datepicker-header">
+                <span className="sbui-datepicker-month-title">
+                  {MONTH_NAMES[viewMonth]} {viewYear}
+                </span>
+                <div className="sbui-datepicker-nav-buttons">
+                  <button type="button" onClick={prevMonth} aria-label="Предыдущий месяц">
+                    &lsaquo;
+                  </button>
+                  <button type="button" onClick={nextMonth} aria-label="Следующий месяц">
+                    &rsaquo;
+                  </button>
+                </div>
+              </div>
 
-          {/* Weekday labels */}
-          <div className="sbui-datepicker-weekdays">
-            {WEEKDAYS.map((w) => (
-              <span key={w}>{w}</span>
-            ))}
-          </div>
+              {/* Weekday labels */}
+              <div className="sbui-datepicker-weekdays">
+                {WEEKDAYS.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </div>
 
-          {/* Day Grid */}
-          <div className="sbui-datepicker-grid">
-            {calendarDays.map((cell, idx) => {
-              const selected = isSelected(cell.date);
-              const today = isToday(cell.date);
-              const disabled =
-                (minDate && cell.date < minDate) || (maxDate && cell.date > maxDate);
+              {/* Day Grid */}
+              <div className="sbui-datepicker-grid">
+                {calendarDays.map((cell, idx) => {
+                  const selected = isSelected(cell.date);
+                  const today = isToday(cell.date);
+                  const disabled = isDateDisabled(cell.date);
 
-              return (
-                <button
-                  type="button"
-                  key={idx}
-                  disabled={disabled}
-                  onClick={() => handleSelectDay(cell.date)}
-                  className={`sbui-datepicker-cell ${cell.isOtherMonth ? "is-other-month" : ""} ${today ? "is-today" : ""} ${selected ? "is-selected" : ""} ${disabled ? "is-disabled" : ""}`}
-                >
-                  {cell.dayNum}
-                </button>
-              );
-            })}
-          </div>
+                  return (
+                    <button
+                      type="button"
+                      key={idx}
+                      disabled={disabled}
+                      onClick={() => handleSelectDay(cell.date)}
+                      className={`sbui-datepicker-cell ${cell.isOtherMonth ? "is-other-month" : ""} ${today ? "is-today" : ""} ${selected ? "is-selected" : ""} ${disabled ? "is-disabled" : ""}`}
+                    >
+                      {cell.dayNum}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
           {/* Time Picker Section */}
           {(mode === "datetime" || mode === "time") && (
@@ -276,8 +321,8 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             </div>
           )}
 
-          {/* Presets */}
-          {showPresets && (
+          {/* Presets (hidden if mode === 'time') */}
+          {showPresets && mode !== "time" && (
             <div className="sbui-datepicker-presets">
               <button type="button" onClick={() => applyPreset(0)}>Сегодня</button>
               <button type="button" onClick={() => applyPreset(1)}>Завтра</button>

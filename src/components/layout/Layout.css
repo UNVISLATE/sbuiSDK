@@ -65,6 +65,12 @@
     border-bottom: 1px solid var(--sbui-border);
     color: var(--sbui-fg);
   }
+
+  .sbui-card-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--sbui-border);
+  }
 }
 
 .sbui-grid {

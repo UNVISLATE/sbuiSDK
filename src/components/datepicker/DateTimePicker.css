@@ -24,7 +24,7 @@
   color: var(--sbui-fg);
   font-size: 14px;
   cursor: pointer;
-  transition: all $duration-fast ease;
+  transition: all var(--sbui-duration-fast) ease;
 
   &:hover {
     border-color: var(--sbui-border-focus);
@@ -33,7 +33,7 @@
 
   &.is-open {
     border-color: var(--sbui-primary);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 0 0 3px rgba(0, 144, 128, 0.2);
   }
 
   .sbui-datepicker-icon {
@@ -55,7 +55,7 @@
   padding: 16px;
   min-width: 310px;
   backdrop-filter: blur(16px);
-  animation: sbui-slide-down $duration-normal $ease-spring forwards;
+  animation: sbui-slide-down var(--sbui-duration-normal) var(--sbui-ease-spring) forwards;
 }
 
 .sbui-datepicker-header {
@@ -86,7 +86,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all $duration-fast ease;
+      transition: all var(--sbui-duration-fast) ease;
 
       &:hover {
         background: var(--sbui-surface-hover);
@@ -128,7 +128,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: all $duration-fast $ease-spring;
+  transition: all var(--sbui-duration-fast) var(--sbui-ease-spring);
   position: relative;
 
   &:hover:not(.is-disabled):not(.is-selected) {
@@ -154,15 +154,15 @@
   }
 
   &.is-selected {
-    background: var(--sbui-dp-selected-bg, #3b82f6) !important;
+    background: var(--sbui-dp-selected-bg, #009080) !important;
     color: var(--sbui-dp-selected-fg, #ffffff) !important;
     font-weight: 600;
     transform: scale(1.05);
-    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 4px 10px rgba(0, 144, 128, 0.4);
   }
 
   &.is-range-between {
-    background: rgba(59, 130, 246, 0.15);
+    background: rgba(0, 144, 128, 0.15);
     border-radius: 0;
   }
 
@@ -235,7 +235,7 @@
     border: 1px solid var(--sbui-border);
     color: var(--sbui-fg-muted);
     cursor: pointer;
-    transition: all $duration-fast ease;
+    transition: all var(--sbui-duration-fast) ease;
 
     &:hover {
       background: var(--sbui-surface-hover);

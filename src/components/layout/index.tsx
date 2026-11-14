@@ -66,6 +66,7 @@ export const Column: React.FC<ColumnProps> = ({
 export interface CardProps {
   children?: React.ReactNode;
   header?: string;
+  footer?: React.ReactNode;
   padding?: number | string;
   variant?: "default" | "elevated" | "outline" | "ghost";
   className?: string;
@@ -75,6 +76,7 @@ export interface CardProps {
 export const Card: React.FC<CardProps> = ({
   children,
   header,
+  footer,
   padding = 20,
   variant = "default",
   className = "",
@@ -88,6 +90,7 @@ export const Card: React.FC<CardProps> = ({
     >
       {header && <div className="sbui-card-header">{header}</div>}
       {children}
+      {footer && <div className="sbui-card-footer">{footer}</div>}
     </div>
   );
 };

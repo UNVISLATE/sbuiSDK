@@ -34,7 +34,7 @@ export const Select: React.FC<SelectProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const selectedOption = options.find((o) => o.value === value) || options[0];
+  const selectedOption = options.find((o) => o.value === value);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -73,7 +73,9 @@ export const Select: React.FC<SelectProps> = ({
       >
         <div className="sbui-select-value">
           {selectedOption?.icon && <span>{selectedOption.icon}</span>}
-          <span>{selectedOption?.label || placeholder}</span>
+          <span style={{ color: selectedOption ? "inherit" : "var(--sbui-fg-muted)" }}>
+            {selectedOption?.label || placeholder}
+          </span>
         </div>
         <div className={`sbui-select-chevron ${isOpen ? "is-open" : ""}`}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -85,7 +87,7 @@ export const Select: React.FC<SelectProps> = ({
       {isOpen && (
         <div className="sbui-select-popover">
           {options.map((opt) => {
-            const isSelected = opt.value === (value || selectedOption?.value);
+            const isSelected = value !== undefined && value !== "" ? opt.value === value : false;
             return (
               <div
                 key={opt.value}
@@ -94,7 +96,14 @@ export const Select: React.FC<SelectProps> = ({
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                   {opt.icon && <span>{opt.icon}</span>}
-                  <span>{opt.label}</span>
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    <span>{opt.label}</span>
+                    {opt.description && (
+                      <span style={{ fontSize: "11px", color: "var(--sbui-fg-muted)", opacity: 0.8 }}>
+                        {opt.description}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 {isSelected && <span className="sbui-option-check">✓</span>}
               </div>

@@ -34,7 +34,8 @@ export function isCenterCutout(
 
 export function generateQrMatrix(
   text: string,
-  level: ErrorCorrectionLevel = "Q"
+  level: ErrorCorrectionLevel = "Q",
+  hasCutout: boolean = false
 ): { matrix: boolean[][]; moduleCount: number } {
   try {
     const qr = QRCodeLib.create(text || "https://saviorbill.dev", {
@@ -53,9 +54,11 @@ export function generateQrMatrix(
 
     return { matrix, moduleCount: size };
   } catch (err) {
-    console.warn("QR generation with level", level, "failed, falling back to L:", err);
+    // When center cutout is present, level must not drop to "L" (needs at least M/Q for scannability)
+    const fallbackLevel: ErrorCorrectionLevel = hasCutout ? (level === "H" ? "Q" : "M") : "L";
+    console.warn("QR generation with level", level, `failed, falling back to ${fallbackLevel}:`, err);
     const qr = QRCodeLib.create(text || "https://saviorbill.dev", {
-      errorCorrectionLevel: "L",
+      errorCorrectionLevel: fallbackLevel,
     });
     const size = qr.modules.size;
     const matrix: boolean[][] = [];

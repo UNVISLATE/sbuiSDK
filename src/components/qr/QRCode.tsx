@@ -13,6 +13,7 @@ export interface QRCodeProps {
   plateRadius?: number;
   logo?: "UNVI" | "UNVIDark" | "UNVILight" | string | boolean | null;
   logoSize?: number;
+  qrStyle?: "liquid" | "rounded" | "classic";
   errorCorrection?: ErrorCorrectionLevel;
   theme?: "default" | "dark" | "light" | "brand";
   className?: string;
@@ -31,6 +32,7 @@ export const QRCode: React.FC<QRCodeProps> = ({
   plateRadius = 20,
   logo = "UNVIDark",
   logoSize,
+  qrStyle = "liquid",
   errorCorrection = "Q",
   theme = "default",
   className = "",
@@ -42,8 +44,8 @@ export const QRCode: React.FC<QRCodeProps> = ({
   const effectiveEc: ErrorCorrectionLevel = hasLogo ? errorCorrection || "Q" : errorCorrection || "M";
 
   const { matrix, moduleCount } = useMemo(() => {
-    return generateQrMatrix(value || "https://saviorbill.dev", effectiveEc);
-  }, [value, effectiveEc]);
+    return generateQrMatrix(value || "https://saviorbill.dev", effectiveEc, hasLogo);
+  }, [value, effectiveEc, hasLogo]);
 
   // Standard quiet zone: 3-4 modules
   const paddingModules = 3;
@@ -56,8 +58,9 @@ export const QRCode: React.FC<QRCodeProps> = ({
   const cutoutRatio = hasLogo ? (badgeDiameter + cellSize * 1.5) / (moduleCount * cellSize) : 0;
   const centerCoord = size / 2;
 
+  const isBrand = theme === "brand";
   const effectiveBg = backgroundColor || (theme === "dark" ? "#18181b" : "#ffffff");
-  const effectiveFg = color || (theme === "dark" ? "#ffffff" : "#09090b");
+  const effectiveFg = color || (isBrand ? undefined : theme === "dark" ? "#ffffff" : "#09090b");
 
   // Render corner finders with exact 1:1:3:1:1 module geometry
   const renderFinder = (topRow: number, leftCol: number, key: string) => {
@@ -104,7 +107,7 @@ export const QRCode: React.FC<QRCodeProps> = ({
     );
   };
 
-  // Connected liquid module path generation
+  // Connected liquid or discrete module path generation
   const liquidPaths: string[] = [];
   const rad = cellSize * 0.35;
 
@@ -123,6 +126,23 @@ export const QRCode: React.FC<QRCodeProps> = ({
       const y0 = padding + r * cellSize;
       const x1 = x0 + cellSize;
       const y1 = y0 + cellSize;
+
+      if (qrStyle === "classic") {
+        liquidPaths.push(`M ${x0} ${y0} L ${x1} ${y0} L ${x1} ${y1} L ${x0} ${y1} Z`);
+        continue;
+      }
+
+      if (qrStyle === "rounded") {
+        const rMod = cellSize * 0.35;
+        liquidPaths.push(
+          `M ${x0 + rMod} ${y0} ` +
+          `L ${x1 - rMod} ${y0} A ${rMod} ${rMod} 0 0 1 ${x1} ${y0 + rMod} ` +
+          `L ${x1} ${y1 - rMod} A ${rMod} ${rMod} 0 0 1 ${x1 - rMod} ${y1} ` +
+          `L ${x0 + rMod} ${y1} A ${rMod} ${rMod} 0 0 1 ${x0} ${y1 - rMod} ` +
+          `L ${x0} ${y0 + rMod} A ${rMod} ${rMod} 0 0 1 ${x0 + rMod} ${y0} Z`
+        );
+        continue;
+      }
 
       const hasTop = isActive(r - 1, c);
       const hasBottom = isActive(r + 1, c);
@@ -159,15 +179,22 @@ export const QRCode: React.FC<QRCodeProps> = ({
       : "";
 
   const containerStyle: React.CSSProperties = {
-    color: effectiveFg,
+    ...(effectiveFg ? { color: effectiveFg, "--sbui-qr-fg": effectiveFg } : {}),
     ...style,
-    "--sbui-qr-fg": effectiveFg,
     "--sbui-qr-bg": effectiveBg,
     "--sbui-qr-plate-radius": `${plateRadius}px`,
   } as React.CSSProperties;
 
   const logoIconSize = badgeDiameter * 0.65;
   const logoOffset = centerCoord - logoIconSize / 2;
+
+  const isCustomLogoUrl =
+    typeof logo === "string" &&
+    (logo.startsWith("http://") ||
+      logo.startsWith("https://") ||
+      logo.startsWith("data:") ||
+      logo.startsWith("/") ||
+      logo.includes("."));
 
   return (
     <div className={`sbui-qr-container ${themeClass} ${className}`.trim()} style={containerStyle}>
@@ -207,15 +234,32 @@ export const QRCode: React.FC<QRCodeProps> = ({
                 cx={centerCoord}
                 cy={centerCoord}
                 r={badgeDiameter / 2}
-                fill="var(--sbui-qr-badge-bg, #09090b)"
+                fill={
+                  logo === "UNVILight"
+                    ? "#ffffff"
+                    : isCustomLogoUrl
+                    ? "#ffffff"
+                    : "var(--sbui-qr-badge-bg, #09090b)"
+                }
               />
-              {/* Vector Logo Icon */}
-              <g
-                transform={`translate(${logoOffset}, ${logoOffset}) scale(${logoIconSize / 1024})`}
-                fill="var(--sbui-qr-badge-fg, #ffffff)"
-              >
-                <path d={UNVI_SVG_PATH} />
-              </g>
+              {/* Logo: Image URL or Vector Mark */}
+              {isCustomLogoUrl ? (
+                <image
+                  href={logo as string}
+                  x={logoOffset}
+                  y={logoOffset}
+                  width={logoIconSize}
+                  height={logoIconSize}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              ) : (
+                <g
+                  transform={`translate(${logoOffset}, ${logoOffset}) scale(${logoIconSize / 1024})`}
+                  fill={logo === "UNVILight" ? "#09090b" : "var(--sbui-qr-badge-fg, #ffffff)"}
+                >
+                  <path d={UNVI_SVG_PATH} />
+                </g>
+              )}
             </g>
           )}
         </svg>
