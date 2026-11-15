@@ -1,7 +1,3 @@
-// ============================================================================
-// DateTimePicker: Fluid Animated Date & Time Picker (sbuiSDK)
-// ============================================================================
-
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import "./DateTimePicker.css";
 

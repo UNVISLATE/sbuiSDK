@@ -1,8 +1,3 @@
-// ============================================================================
-// Standard Compliant QR Matrix Generator (sbuiSDK)
-// Uses ISO/IEC 18004 standard generator with Reed-Solomon EC & Alignment patterns
-// ============================================================================
-
 import QRCodeLib from "qrcode";
 
 export type ErrorCorrectionLevel = "L" | "M" | "Q" | "H";
@@ -38,7 +33,7 @@ export function generateQrMatrix(
   hasCutout: boolean = false
 ): { matrix: boolean[][]; moduleCount: number } {
   try {
-    const qr = QRCodeLib.create(text || "https://saviorbill.dev", {
+    const qr = QRCodeLib.create(text || " ", {
       errorCorrectionLevel: level,
     });
     const size = qr.modules.size;
@@ -57,7 +52,7 @@ export function generateQrMatrix(
     // When center cutout is present, level must not drop to "L" (needs at least M/Q for scannability)
     const fallbackLevel: ErrorCorrectionLevel = hasCutout ? (level === "H" ? "Q" : "M") : "L";
     console.warn("QR generation with level", level, `failed, falling back to ${fallbackLevel}:`, err);
-    const qr = QRCodeLib.create(text || "https://saviorbill.dev", {
+    const qr = QRCodeLib.create(text || " ", {
       errorCorrectionLevel: fallbackLevel,
     });
     const size = qr.modules.size;

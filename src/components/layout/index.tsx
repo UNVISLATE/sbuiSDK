@@ -1,7 +1,3 @@
-// ============================================================================
-// Layout Components: Row, Column, Card, Grid, Divider (sbuiSDK)
-// ============================================================================
-
 import React from "react";
 import "./Layout.css";
 

@@ -1,8 +1,3 @@
-// ============================================================================
-// QRCode: High-Precision Liquid Vector QR Code Component (sbuiSDK)
-// Fully compliant with ISO/IEC 18004, instant optical recognition, 1:1:3:1:1 finders
-// ============================================================================
-
 import React, { useMemo } from "react";
 import { generateQrMatrix, isFinderPattern, isCenterCutout, type ErrorCorrectionLevel } from "./qrMatrix";
 import "./QRCode.css";
@@ -44,7 +39,7 @@ export const QRCode: React.FC<QRCodeProps> = ({
   const effectiveEc: ErrorCorrectionLevel = hasLogo ? errorCorrection || "Q" : errorCorrection || "M";
 
   const { matrix, moduleCount } = useMemo(() => {
-    return generateQrMatrix(value || "https://saviorbill.dev", effectiveEc, hasLogo);
+    return generateQrMatrix(value || " ", effectiveEc, hasLogo);
   }, [value, effectiveEc, hasLogo]);
 
   // Standard quiet zone: 3-4 modules
@@ -189,12 +184,7 @@ export const QRCode: React.FC<QRCodeProps> = ({
   const logoOffset = centerCoord - logoIconSize / 2;
 
   const isCustomLogoUrl =
-    typeof logo === "string" &&
-    (logo.startsWith("http://") ||
-      logo.startsWith("https://") ||
-      logo.startsWith("data:") ||
-      logo.startsWith("/") ||
-      logo.includes("."));
+    typeof logo === "string" && /^(https?:\/\/|data:image\/|\/)/i.test(logo);
 
   return (
     <div className={`sbui-qr-container ${themeClass} ${className}`.trim()} style={containerStyle}>

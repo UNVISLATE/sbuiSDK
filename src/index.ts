@@ -1,7 +1,3 @@
-// ============================================================================
-// @unvislate/sbui-sdk - Core Entry Point
-// ============================================================================
-
 export * from "./types/schema";
 export * from "./components/qr";
 export * from "./components/qr/qrMatrix";

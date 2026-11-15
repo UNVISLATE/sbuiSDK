@@ -1,7 +1,3 @@
-// ============================================================================
-// Server-Driven UI AST Schema Definitions (sbuiSDK)
-// ============================================================================
-
 export type ComponentType =
   // Layout Primitives
   | "row"

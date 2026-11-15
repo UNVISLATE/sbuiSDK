@@ -1,7 +1,3 @@
-// ============================================================================
-// SchemaRenderer: Server-Driven UI AST Recursive Renderer (sbuiSDK)
-// ============================================================================
-
 import React from "react";
 import type { SchemaNode } from "../../types/schema";
 import { QRCode } from "../qr";

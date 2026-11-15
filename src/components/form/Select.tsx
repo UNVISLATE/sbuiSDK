@@ -1,7 +1,3 @@
-// ============================================================================
-// Custom Select / Dropdown Component (sbuiSDK)
-// ============================================================================
-
 import React, { useState, useRef, useEffect } from "react";
 import "./Select.css";
 
