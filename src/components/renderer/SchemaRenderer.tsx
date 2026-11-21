@@ -444,16 +444,42 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
   }
 };
 
+function interpolatePreview(node: any, ctx: Record<string, any>): any {
+  if (!node || typeof node !== "object") return node;
+  const clone = { ...node };
+  const strKeys = ["content", "value", "url", "label", "header", "footer", "logo", "title", "description"];
+  for (const k of strKeys) {
+    if (typeof clone[k] === "string") {
+      clone[k] = clone[k].replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (_m: string, expr: string) => {
+        const parts = expr.split(".");
+        let cur = ctx;
+        for (const p of parts) {
+          if (cur && typeof cur === "object" && p in cur) cur = cur[p];
+          else return "";
+        }
+        return cur !== undefined && cur !== null ? String(cur) : "";
+      });
+    }
+  }
+  if (clone.props && typeof clone.props === "object") {
+    clone.props = interpolatePreview(clone.props, ctx);
+  }
+  if (Array.isArray(clone.children)) {
+    clone.children = clone.children.map((ch: any) => interpolatePreview(ch, ctx));
+  }
+  return clone;
+}
+
 /**
  * ManifestLivePreview: Interactive preview container for Server-Driven UI manifests.
  * Accepts either:
- * - A full ScriptManifest object ({ client_order_form, settings_form, layout, ... })
+ * - A full ScriptManifest object ({ client_order_form, settings_form, view_layout, layout, ... })
  * - A SchemaNode tree
  * - A JSON string
  */
 export const ManifestLivePreview: React.FC<{
   manifest: unknown;
-  previewType?: "client_order_form" | "settings_form" | "layout";
+  previewType?: "client_order_form" | "settings_form" | "layout" | "view_layout";
   className?: string;
 }> = ({ manifest, previewType = "client_order_form", className = "" }) => {
   const [formData, setFormData] = React.useState<Record<string, unknown>>({});
@@ -472,16 +498,48 @@ export const ManifestLivePreview: React.FC<{
 
   if (!parsed || (typeof parsed === "object" && Object.keys(parsed).length === 0)) {
     return (
-      <div style={{ padding: "24px", textAlign: "center", color: "var(--sbui-fg-muted, #a1a1aa)", fontSize: "13px" }}>
+      <div style={{ padding: "20px", textAlign: "center", color: "var(--sbui-fg-muted, #a1a1aa)", fontSize: "13px" }}>
         Поля формы не настроены
       </div>
     );
   }
 
+  // If previewType is view_layout
+  if (previewType === "view_layout") {
+    const viewNode = parsed.view_layout || parsed.view_manifest || parsed.view_form || parsed.service_view;
+    if (viewNode && typeof viewNode === "object") {
+      const mockContext = {
+        public: {
+          subscription_url: "https://demo-vless.saviorbill.com/sub/demo_client_vless_token_12345",
+          username: "sb_demo_user",
+          key: "DEMO-KEY-1234-5678",
+        },
+        public_data: {
+          subscription_url: "https://demo-vless.saviorbill.com/sub/demo_client_vless_token_12345",
+          username: "sb_demo_user",
+          key: "DEMO-KEY-1234-5678",
+        },
+        subscription_url: "https://demo-vless.saviorbill.com/sub/demo_client_vless_token_12345",
+        username: "sb_demo_user",
+        key: "DEMO-KEY-1234-5678",
+      };
+      const interpolated = interpolatePreview(viewNode, mockContext);
+      return (
+        <div className={`sbui-live-preview ${className}`} style={{ padding: "4px" }}>
+          <SchemaRenderer
+            node={interpolated}
+            formData={formData}
+            onFormChange={(k, v) => setFormData((prev) => ({ ...prev, [k]: v }))}
+          />
+        </div>
+      );
+    }
+  }
+
   // If node has 'type' property directly, render it as SchemaNode
   if (parsed.type && typeof parsed.type === "string") {
     return (
-      <div className={`sbui-live-preview ${className}`} style={{ padding: "16px" }}>
+      <div className={`sbui-live-preview ${className}`} style={{ padding: "8px" }}>
         <SchemaRenderer
           node={parsed as SchemaNode}
           formData={formData}
@@ -494,7 +552,7 @@ export const ManifestLivePreview: React.FC<{
   // If manifest has layout
   if (parsed.layout && typeof parsed.layout === "object") {
     return (
-      <div className={`sbui-live-preview ${className}`} style={{ padding: "16px" }}>
+      <div className={`sbui-live-preview ${className}`} style={{ padding: "8px" }}>
         <SchemaRenderer
           node={parsed.layout}
           formData={formData}
@@ -505,11 +563,16 @@ export const ManifestLivePreview: React.FC<{
   }
 
   // If manifest defines form fields (client_order_form or settings_form)
-  const fields = (previewType === "settings_form" ? parsed.settings_form : parsed.client_order_form) || parsed.client_order_form || parsed.settings_form;
+  const fields =
+    previewType === "settings_form"
+      ? parsed.settings_form
+      : previewType === "client_order_form"
+      ? (parsed.client_order_form || parsed.order_form)
+      : (parsed.client_order_form || parsed.order_form || parsed.settings_form);
 
   if (Array.isArray(fields) && fields.length > 0) {
     return (
-      <div className={`sbui-live-preview ${className}`} style={{ display: "flex", flexDirection: "column", gap: "14px", padding: "16px" }}>
+      <div className={`sbui-live-preview ${className}`} style={{ display: "flex", flexDirection: "column", gap: "14px", padding: "8px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           {fields.map((f: any, idx: number) => {
             const fieldNode: any = {
@@ -557,8 +620,10 @@ export const ManifestLivePreview: React.FC<{
   }
 
   return (
-    <div style={{ padding: "24px", textAlign: "center", color: "var(--sbui-fg-muted, #a1a1aa)", fontSize: "13px" }}>
-      Поля формы не настроены
+    <div style={{ padding: "20px", textAlign: "center", color: "var(--sbui-fg-muted, #a1a1aa)", fontSize: "13px" }}>
+      {previewType === "client_order_form"
+        ? "Скрипт не требует ввода данных от покупателя при оформлении заказа"
+        : "Поля формы не настроены"}
     </div>
   );
 };
