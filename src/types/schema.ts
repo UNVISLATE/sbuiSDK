@@ -21,6 +21,7 @@ export type ComponentType =
   | "input"
   | "password"
   | "toggle"
+  | "checkbox"
   | "select"
   | "number"
   | "button"
@@ -174,6 +175,14 @@ export interface ToggleNode extends BaseNode {
   help?: string;
 }
 
+export interface CheckboxNode extends BaseNode {
+  type: "checkbox";
+  name: string;
+  label?: string;
+  default?: boolean;
+  help?: string;
+}
+
 export interface SelectOption {
   value: string | number;
   label: string;
@@ -235,6 +244,7 @@ export type SchemaNode =
   | InputNode
   | NumberNode
   | ToggleNode
+  | CheckboxNode
   | SelectNode
   | ButtonNode
   | DialogNode;

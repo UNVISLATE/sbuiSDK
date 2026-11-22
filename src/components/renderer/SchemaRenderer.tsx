@@ -517,6 +517,60 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
       );
     }
 
+    case "checkbox": {
+      const isChecked = Boolean(formData[node.name] ?? node.default ?? false);
+      return (
+        <div
+          className={`sbui-checkbox-group ${node.className || ""}`.trim()}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "10px",
+            cursor: "pointer",
+            userSelect: "none",
+            ...node.style,
+          }}
+          onClick={() => onFormChange?.(node.name, !isChecked)}
+        >
+          <div
+            role="checkbox"
+            aria-checked={isChecked}
+            style={{
+              width: "18px",
+              height: "18px",
+              marginTop: "2px",
+              borderRadius: "4px",
+              border: `1.5px solid ${isChecked ? "var(--sbui-primary, #009080)" : "var(--sbui-border, #3f3f46)"}`,
+              background: isChecked ? "var(--sbui-primary, #009080)" : "var(--sbui-surface-elevated, #18181b)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transition: "all 0.15s ease",
+              flexShrink: 0,
+            }}
+          >
+            {isChecked && (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            )}
+          </div>
+          <div style={{ flex: 1 }}>
+            {node.label && (
+              <div style={{ fontSize: "13px", fontWeight: 500, color: "var(--sbui-fg, #f4f4f5)", lineHeight: "1.4" }}>
+                {node.label}
+              </div>
+            )}
+            {node.help && (
+              <div style={{ fontSize: "11px", color: "var(--sbui-fg-subtle, #71717a)", marginTop: "2px", lineHeight: "1.3" }}>
+                {node.help}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     case "select": {
       const selectVal = String(formData[node.name] ?? node.default ?? "");
       const opts = (node.options || []).map((o) => ({
@@ -743,8 +797,10 @@ export const ManifestLivePreview: React.FC<{
                 value: o.value,
                 label: o.label + (o.price_delta ? ` (+${o.price_delta})` : ""),
               }));
-            } else if (f.type === "toggle" || f.type === "checkbox") {
+            } else if (f.type === "toggle") {
               fieldNode.type = "toggle";
+            } else if (f.type === "checkbox") {
+              fieldNode.type = "checkbox";
             } else if (f.type === "number" || f.type === "range") {
               fieldNode.type = "number";
               fieldNode.min = f.min;
