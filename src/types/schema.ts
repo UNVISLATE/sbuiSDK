@@ -12,6 +12,10 @@ export type ComponentType =
   | "alert"
   // Specialized Widgets
   | "qr"
+  | "copy_field"
+  | "key"
+  | "secret"
+  | "markdown"
   | "datepicker"
   // Form Controls
   | "input"
@@ -206,6 +210,15 @@ export interface DialogNode extends BaseNode {
   actions?: SchemaNode[];
 }
 
+// CopyField Widget Node
+export interface CopyFieldNode extends BaseNode {
+  type: "copy_field" | "key" | "secret";
+  value?: string;
+  label?: string;
+  secret?: boolean;
+  placeholder?: string;
+}
+
 export type SchemaNode =
   | RowNode
   | ColumnNode
@@ -217,6 +230,7 @@ export type SchemaNode =
   | BadgeNode
   | AlertNode
   | QRNode
+  | CopyFieldNode
   | DatePickerNode
   | InputNode
   | NumberNode

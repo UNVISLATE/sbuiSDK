@@ -14,6 +14,126 @@ export interface SchemaRendererProps {
   onAction?: (action: string, payload?: unknown) => void;
 }
 
+const CopyFieldComponent: React.FC<{
+  id?: string;
+  label?: string;
+  value: string;
+  secret?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({ label, value, secret = false, className, style }) => {
+  const [copied, setCopied] = React.useState(false);
+  const [revealed, setRevealed] = React.useState(!secret);
+
+  const handleCopy = () => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div
+      className={`sbui-copy-field ${className || ""}`.trim()}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "6px",
+        width: "100%",
+        ...style,
+      }}
+    >
+      {label && (
+        <span
+          style={{
+            fontSize: "12px",
+            fontWeight: 500,
+            color: "var(--sbui-fg-muted, #a1a1aa)",
+          }}
+        >
+          {label}
+        </span>
+      )}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          background: "var(--sbui-bg-input, rgba(255, 255, 255, 0.04))",
+          border: "1px solid var(--sbui-border, rgba(255, 255, 255, 0.12))",
+          borderRadius: "8px",
+          padding: "6px 10px",
+          overflow: "hidden",
+        }}
+      >
+        <code
+          style={{
+            flex: 1,
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            fontFamily: "var(--sbui-font-mono, monospace)",
+            fontSize: "12px",
+            color: "var(--sbui-fg, #e4e4e7)",
+          }}
+        >
+          {revealed ? value : "••••••••••••••••••••••••••••"}
+        </code>
+        <div style={{ display: "flex", alignItems: "center", gap: "4px", flexShrink: 0 }}>
+          {secret && (
+            <button
+              type="button"
+              onClick={() => setRevealed(!revealed)}
+              style={{
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                padding: "4px",
+                color: "var(--sbui-fg-muted, #a1a1aa)",
+                display: "flex",
+                alignItems: "center",
+              }}
+              title={revealed ? "Скрыть" : "Показать"}
+            >
+              {revealed ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleCopy}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              background: copied ? "rgba(16, 185, 129, 0.15)" : "rgba(255, 255, 255, 0.08)",
+              border: copied ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid rgba(255, 255, 255, 0.12)",
+              color: copied ? "#10b981" : "var(--sbui-fg, #e4e4e7)",
+              borderRadius: "6px",
+              padding: "4px 8px",
+              fontSize: "11px",
+              fontWeight: 500,
+              cursor: "pointer",
+            }}
+          >
+            {copied ? (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            ) : (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            )}
+            <span>{copied ? "Скопировано" : "Копировать"}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const SchemaDialogRenderer: React.FC<SchemaRendererProps & { node: Extract<SchemaNode, { type: "dialog" }> }> = ({
   node,
   formData,
@@ -429,6 +549,26 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
         </button>
       );
 
+    case "copy_field":
+    case "key":
+    case "secret": {
+      const nodeProps = ((node as any).props as Record<string, unknown> | undefined) || {};
+      const rawVal = (node as any).value ?? (node as any).content ?? nodeProps.value ?? nodeProps.content ?? "";
+      const val = String(rawVal || (node as any).placeholder || "https://demo-vless.saviorbill.com/sub/demo_client_vless_token_12345");
+      const lbl = (node as any).label ?? (nodeProps.label as string | undefined);
+      const isSecret = node.type === "secret" || Boolean((node as any).secret || nodeProps.secret);
+      return (
+        <CopyFieldComponent
+          id={node.id}
+          label={lbl}
+          value={val}
+          secret={isSecret}
+          className={node.className}
+          style={node.style}
+        />
+      );
+    }
+
     case "dialog":
       return (
         <SchemaDialogRenderer
@@ -452,12 +592,23 @@ function interpolatePreview(node: any, ctx: Record<string, any>): any {
     if (typeof clone[k] === "string") {
       clone[k] = clone[k].replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (_m: string, expr: string) => {
         const parts = expr.split(".");
-        let cur = ctx;
+        let cur: any = ctx;
         for (const p of parts) {
           if (cur && typeof cur === "object" && p in cur) cur = cur[p];
-          else return "";
+          else {
+            cur = undefined;
+            break;
+          }
         }
-        return cur !== undefined && cur !== null ? String(cur) : "";
+        if (cur !== undefined && cur !== null && String(cur).trim() !== "") {
+          return String(cur);
+        }
+        if (expr.includes("subscription_url") || expr.includes("url")) {
+          return "https://demo-vless.saviorbill.com/sub/demo_client_vless_token_12345";
+        }
+        if (expr.includes("key")) return "DEMO-KEY-1234-5678";
+        if (expr.includes("username") || expr.includes("user")) return "sb_demo_user";
+        return `[${expr}]`;
       });
     }
   }
