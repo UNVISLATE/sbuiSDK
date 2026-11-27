@@ -28,7 +28,8 @@
   font-family: var(--sbui-font-family);
   animation: sbui-scale-in var(--sbui-duration-normal) var(--sbui-ease-spring) forwards;
   position: relative;
-  overflow: hidden;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
 
   .sbui-dialog-close-btn {
     position: absolute;
