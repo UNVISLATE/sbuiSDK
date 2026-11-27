@@ -603,6 +603,24 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
         </button>
       );
 
+    case "action_button": {
+      const actionKey = String((node as any).action_key || "").trim();
+      if (!/^custom\.[a-z][a-z0-9_]{1,31}$/.test(actionKey)) {
+        return null;
+      }
+      return (
+        <button
+          type="button"
+          disabled={Boolean((node as any).disabled)}
+          className={`sbui-btn variant-${node.variant || "default"} ${node.className || ""}`.trim()}
+          style={node.style}
+          onClick={() => onAction?.(actionKey, { type: "service_action", action_key: actionKey })}
+        >
+          {node.label || actionKey}
+        </button>
+      );
+    }
+
     case "copy_field":
     case "key":
     case "secret": {

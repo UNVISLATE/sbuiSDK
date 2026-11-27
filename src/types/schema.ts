@@ -25,6 +25,7 @@ export type ComponentType =
   | "select"
   | "number"
   | "button"
+  | "action_button"
   // Interactive Containers
   | "dialog";
 
@@ -208,6 +209,14 @@ export interface ButtonNode extends BaseNode {
   dialogId?: string;
 }
 
+export interface ActionButtonNode extends BaseNode {
+  type: "action_button";
+  action_key: string;
+  label?: string;
+  variant?: "default" | "primary" | "danger";
+  disabled?: boolean;
+}
+
 // Dialog Node
 export interface DialogNode extends BaseNode {
   type: "dialog";
@@ -247,6 +256,7 @@ export type SchemaNode =
   | CheckboxNode
   | SelectNode
   | ButtonNode
+  | ActionButtonNode
   | DialogNode;
 
 export interface RootManifestSchema {
